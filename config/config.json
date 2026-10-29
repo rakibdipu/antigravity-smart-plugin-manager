@@ -1,0 +1,34 @@
+{
+  "userSettings": {
+    "permissionGrantsV2Migrated": true,
+    "remoteControlHostname": "dipu-vivobook-asuslapto-bright-orbit",
+    "sandboxEnabledAtV2Migration": true,
+    "themeMode": "THEME_MODE_DARK"
+  },
+  "plugins": {
+    "ecc-claude-code": {
+      "enabled": false
+    },
+    "science": {
+      "enabled": false
+    },
+    "data-agent-kit-plugin": {
+      "enabled": false
+    },
+    "firebase": {
+      "enabled": false
+    },
+    "chrome-devtools-plugin": {
+      "enabled": false
+    },
+    "android-cli-plugin": {
+      "enabled": false
+    },
+    "moneyprinterturbo": {
+      "enabled": false
+    },
+    "free-claude-code": {
+      "enabled": false
+    }
+  }
+}

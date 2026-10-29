@@ -1,0 +1,12 @@
+#!/bin/bash
+# Antigravity Wrapper with Auto Plugin Cleanup on Exit
+
+cleanup() {
+    /home/dipu/.local/bin/plugin-manager reset 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+# Run Antigravity
+systemd-inhibit --what=idle:sleep --who=Antigravity --why="Antigravity is running" /home/dipu/Downloads/Antigravity/Antigravity-x64/antigravity "$@"
+
+cleanup

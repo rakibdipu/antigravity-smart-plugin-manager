@@ -1,0 +1,16 @@
+{
+  "name": "smart-plugin-manager",
+  "displayName": "Smart Plugin Manager (Auto On-Demand)",
+  "version": "1.0.0",
+  "description": "On-demand plugin manager for Antigravity. Automatically activates only the necessary plugins for specific tasks to save tokens, and ensures all heavy plugins auto-disable when Antigravity closes.",
+  "author": {
+    "name": "Antigravity Automation"
+  },
+  "keywords": [
+    "plugins",
+    "token-saver",
+    "skills",
+    "optimizer",
+    "on-demand"
+  ]
+}
