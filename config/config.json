@@ -1,33 +1,54 @@
 {
-  "userSettings": {
-    "permissionGrantsV2Migrated": true,
-    "remoteControlHostname": "dipu-vivobook-asuslapto-bright-orbit",
-    "sandboxEnabledAtV2Migration": true,
-    "themeMode": "THEME_MODE_DARK"
-  },
   "plugins": {
-    "ecc-claude-code": {
-      "enabled": false
+    "smart-plugin-manager": {
+      "enabled": true
     },
-    "science": {
-      "enabled": false
-    },
-    "data-agent-kit-plugin": {
-      "enabled": false
-    },
-    "firebase": {
+    "android-cli-plugin": {
       "enabled": false
     },
     "chrome-devtools-plugin": {
       "enabled": false
     },
-    "android-cli-plugin": {
+    "data-agent-kit-plugin": {
+      "enabled": false
+    },
+    "ecc-claude-code": {
+      "enabled": false
+    },
+    "firebase": {
+      "enabled": false
+    },
+    "flutter": {
+      "enabled": false
+    },
+    "free-claude-code": {
+      "enabled": false
+    },
+    "gemini-api": {
+      "enabled": false
+    },
+    "google-antigravity-sdk": {
+      "enabled": false
+    },
+    "google-developer-knowledge": {
+      "enabled": false
+    },
+    "google_maps_platform": {
+      "enabled": false
+    },
+    "ml-engineering": {
+      "enabled": false
+    },
+    "modern-web-guidance-plugin": {
       "enabled": false
     },
     "moneyprinterturbo": {
       "enabled": false
     },
-    "free-claude-code": {
+    "notebooklm": {
+      "enabled": false
+    },
+    "science": {
       "enabled": false
     }
   }

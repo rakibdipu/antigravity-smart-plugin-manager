@@ -1,16 +1,17 @@
 {
   "name": "smart-plugin-manager",
-  "displayName": "Smart Plugin Manager (Auto On-Demand)",
-  "version": "1.0.0",
-  "description": "On-demand plugin manager for Antigravity. Automatically activates only the necessary plugins for specific tasks to save tokens, and ensures all heavy plugins auto-disable when Antigravity closes.",
+  "displayName": "Smart Plugin Manager (Zero-Trust On-Demand)",
+  "version": "2.0.0",
+  "description": "Zero-Trust Default-OFF plugin manager for Antigravity. Audits per-plugin token overhead, activates plugins on-demand with TTL auto-expiration, workflow profiles, and workspace auto-detection.",
   "author": {
-    "name": "Antigravity Automation"
+    "name": "MD. RaKib Hassan Dipu"
   },
   "keywords": [
     "plugins",
     "token-saver",
     "skills",
     "optimizer",
-    "on-demand"
+    "on-demand",
+    "zero-trust"
   ]
 }
