@@ -1,23 +1,25 @@
-# Antigravity On-Demand Skill & Plugin Management
+# Antigravity On-Demand Plugin Policy
 
-To prevent excessive token consumption and keep context windows lean and fast, heavy plugins and skills are kept DISABLED by default.
+Non-core plugins stay DISABLED by default to minimize context tokens.
 
-### On-Demand Plugins:
-- `firebase`: Firebase auth, Firestore, rules, App Hosting (13 skills)
-- `data-agent-kit-plugin`: BigQuery, dbt, Dataform, GCP pipelines (37 skills)
-- `science`: Biomedical research, genomics, molecular biology, chemistry (41 skills)
-- `chrome-devtools-plugin`: Chrome DevTools debugging, network, performance (6 skills)
-- `android-cli-plugin`: Android CLI tools, emulator, adb (3 skills)
-- `ecc-claude-code`: Everything Claude Code SDLC workflows (292 skills)
-- `moneyprinterturbo`: AI short video generator (1 skill)
+## On-Demand Plugins
+- `flutter`: Flutter/Dart UI, widgets, tests, FFI, Dart MCP
+- `firebase`: Firebase Auth, Firestore, rules, hosting
+- `gemini-api`: Gemini API/Live/Omni SDK & docs MCP
+- `notebooklm`: NotebookLM notebooks, sources, studio MCP
+- `ml-engineering`: TimesFM, SCARF tabular, Airflow AI
+- `modern-web-guidance-plugin`: Modern HTML/CSS/JS, Chrome extensions
+- `data-agent-kit-plugin`: BigQuery, dbt, Dataform, GCP pipelines
+- `science`: Biomedical, genomics, molecular biology, chemistry
+- `chrome-devtools-plugin`: Chrome DevTools debugging, network, perf
+- `android-cli-plugin`: Android CLI, ADB, emulator, Gradle
+- `google_maps_platform`: Google Maps Platform APIs & SDKs
+- `google-developer-knowledge`: Official Google developer docs search
+- `google-antigravity-sdk`: Google Antigravity (AGY) agent SDK
+- `ecc-claude-code`: Full SDLC workflows, TDD, architecture reviews
+- `moneyprinterturbo`: AI short video generator
 
-### Agent Execution Protocol:
-1. **Stay Lean**: Do NOT enable heavy plugins for generic questions or simple tasks.
-2. **Automatic On-Demand Activation**:
-   - If the user specifically asks for work requiring an inactive plugin (e.g. configuring Firebase, running BigQuery pipelines, or bio-science tasks), the agent should run:
-     `plugin-manager enable <plugin_name>`
-   - Proceed with the requested task using the activated skills/tools.
-3. **Automatic Cleanup**:
-   - Once the specialized workflow is finished, the agent should disable it back:
-     `plugin-manager disable <plugin_name>` (or `plugin-manager reset`)
-   - This ensures subsequent turns and future sessions do not leak unnecessary tokens.
+## Protocol
+1. Do NOT enable plugins for general tasks.
+2. Enable only when explicitly required: `plugin-manager enable <name> --ttl 30m`
+3. Disable immediately when done: `plugin-manager reset`

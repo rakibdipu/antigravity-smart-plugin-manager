@@ -1,125 +1,90 @@
-# Antigravity Smart Plugin Manager
+# Antigravity Smart Plugin Manager (v2.0)
 
-> 🚀 Token-efficient on-demand plugin management for [Google Antigravity](https://antigravity.dev) — automatically activates only the plugins you need, and auto-resets everything when Antigravity closes.
+[![CI](https://github.com/rakibdipu/antigravity-smart-plugin-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/rakibdipu/antigravity-smart-plugin-manager/actions/workflows/ci.yml)
 
----
+**Zero-Trust Default-OFF plugin manager for Google Antigravity (AGY)** — dynamically disables all non-core plugins (skills, rules, agents, and MCP servers), audits per-plugin token overhead, auto-detects project plugins, and auto-expires temporary activations via `--ttl`.
 
-## ✨ Features
+## Why v2.0?
 
-- ✅ **Lean by default** — heavy plugins (292+ skills) disabled until needed
-- ✅ **Auto on-demand activation** — AI detects your task and enables the right plugin
-- ✅ **Auto cleanup** — plugin auto-disables after task completes
-- ✅ **Auto reset on exit** — closing Antigravity resets everything automatically
-- ✅ **`plugin-manager` CLI** — manually control plugins from your terminal
+In v1.0, a hardcoded 8-plugin blacklist left newly installed or secondary plugins (`flutter`, `notebooklm`, `gemini-api`, `ml-engineering`, `modern-web-guidance-plugin`, etc.) enabled on every turn — silently leaking **~7,440 tokens/turn** (23+ Flutter skills, 38 NotebookLM MCP tools, eager Gemini API schemas, etc.).
 
----
+**v2.0 switches to Zero-Trust Default-OFF:**
+- Every installed non-core plugin is discovered dynamically and disabled by default.
+- Only `smart-plugin-manager` stays active (**~95–165 tokens/turn**).
+- Activate plugins on demand with `--ttl 30m`, workflow profiles, or automatic workspace detection.
 
-## 📦 What's Included
+| Mode | Active Plugins | Estimated Context Overhead | Savings vs. All Enabled |
+| :--- | :--- | :--- | :--- |
+| All plugins enabled | 17 | ~140,155 tokens/turn | — |
+| v1.0 (8-plugin blacklist) | 9 | ~7,440 tokens/turn | 94.7% |
+| **v2.0 (Zero-Trust Default-OFF)** | **1 (`core`)** | **~110 tokens/turn** | **99.9%** |
 
-```
-antigravity-smart-plugin-manager/
-├── install.sh                                         ← One-command installer
-├── config/
-│   ├── config.json                                    ← Plugin disable defaults
-│   ├── AGENTS.md                                      ← Global agent rules
-│   └── scripts/
-│       └── plugin_manager.py                          ← CLI: plugin-manager
-├── plugins/
-│   └── smart-plugin-manager/
-│       ├── plugin.json                                ← Antigravity plugin manifest
-│       ├── skills/smart-plugin-manager/SKILL.md       ← Auto-activation skill
-│       └── rules/AGENTS.md                            ← Strict lean-mode rules
-└── bin/
-    ├── antigravity-run                                ← Wrapper with auto-reset on exit
-    └── antigravity-keepawake.py                       ← Background watchdog service
-```
+## Key Features
 
----
+- **Zero-Trust Default-OFF (`reset`)**: Dynamically scans `~/.gemini/config/plugins/` and disables all non-core, non-pinned plugins (future-proof when you install new plugins).
+- **Real Token Audit (`audit` / `list`)**: Estimates per-turn token cost for every plugin across `SKILL.md` frontmatter, `rules/*.md`, `agents/*.md`, and cached MCP tool schemas (`~/.gemini/antigravity/mcp/`). Supports `--json`.
+- **TTL Auto-Expiration (`enable <plugin> --ttl 30m`)**: Automatically disables forgotten plugins via `plugin-manager gc` (run every 30s by `antigravity-keepawake.py`).
+- **Workflow Profiles (`profile <name>`)**: One-command presets (`lean`, `web`, `flutter`, `mobile`, `ai`, `data`, `research`, `maps`, `science`).
+- **Workspace Auto-Detection (`auto [dir]`)**: Scans `pubspec.yaml`, `firebase.json`, `package.json`, `dbt_project.yml`, `build.gradle`, `requirements.txt`, and `pyproject.toml` to enable only what the current repo needs.
+- **Pin / Unpin (`pin <plugin>`)**: Keep favorite plugins enabled across `reset`.
+- **Ultra-Compact `AGENTS.md` Sync (`sync-rules`)**: Auto-generates a lean `~/.gemini/config/AGENTS.md` from your installed plugins without duplicating rules.
+- **Auto-Cleanup on Exit**: `antigravity-run` and `antigravity-keepawake.py` reset plugins automatically when Antigravity closes.
 
-## ⚡ Install (One Command)
+## Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/antigravity-smart-plugin-manager.git
+git clone https://github.com/rakibdipu/antigravity-smart-plugin-manager.git
 cd antigravity-smart-plugin-manager
 bash install.sh
 ```
 
-The installer will:
-1. Auto-detect your Antigravity binary (or ask you for the path)
-2. Install the `plugin-manager` CLI to `~/.local/bin/`
-3. Install the `smart-plugin-manager` Antigravity plugin
-4. Disable heavy plugins in `~/.gemini/config/config.json`
-5. Install and start the background watchdog systemd service
-6. Patch your desktop launcher for auto-cleanup on exit
+Restart Antigravity after installation for the updated plugin states to take effect.
 
----
+## Usage
 
-## 🎮 Usage
-
-### CLI (Manual)
 ```bash
-plugin-manager list                       # Show all plugins + status
-plugin-manager enable firebase            # Enable a specific plugin
-plugin-manager disable firebase           # Disable a specific plugin
-plugin-manager reset                      # Disable ALL heavy plugins
+# Audit per-plugin token cost and reclaimable overhead
+plugin-manager audit
+plugin-manager audit --json
+
+# Enable plugin(s) temporarily (auto-disables after 30 minutes)
+plugin-manager enable flutter firebase --ttl 30m
+
+# Disable specific plugin(s) or reset everything to lean mode
+plugin-manager disable flutter
+plugin-manager reset
+plugin-manager reset --all          # also disables pinned plugins
+
+# Switch workflow profiles
+plugin-manager profile list
+plugin-manager profile web
+plugin-manager profile ai
+plugin-manager profile lean
+
+# Auto-detect required plugins from current project directory
+plugin-manager auto .
+plugin-manager auto /path/to/project --dry-run
+
+# Pin / unpin plugins you want preserved across reset
+plugin-manager pin modern-web-guidance-plugin
+plugin-manager unpin modern-web-guidance-plugin
+
+# Regenerate ultra-compact ~/.gemini/config/AGENTS.md
+plugin-manager sync-rules
+
+# Manually expire any TTL-lapsed plugins
+plugin-manager gc
 ```
 
-### Automatic (AI-driven)
-Just talk to Antigravity normally. The agent reads the `smart-plugin-manager` skill and automatically enables/disables plugins based on your request:
+## Development & Testing
 
-| You say... | Agent does |
-| :--- | :--- |
-| "Firebase auth সেটআপ করো" | `enable firebase` → works → `disable firebase` |
-| "BigQuery pipeline বানাও" | `enable data-agent-kit-plugin` → works → `disable` |
-| "Android APK install করো" | `enable android-cli-plugin` → works → `disable` |
-| "Protein sequence analyze করো" | `enable science` → works → `disable` |
-| Normal Python/Git tasks | Nothing enabled — direct work |
+Zero external Python dependencies (Python 3.8+ standard library only):
 
----
-
-## 🔌 On-Demand Plugin Reference
-
-| Plugin | Skills | Triggers |
-| :--- | :---: | :--- |
-| `firebase` | 13 | firebase, firestore, auth, cloud functions |
-| `data-agent-kit-plugin` | 37 | bigquery, dbt, dataform, GCP pipeline |
-| `science` | 41 | genomics, protein, pubchem, biomedical |
-| `chrome-devtools-plugin` | 6 | chrome devtools, lighthouse, DOM inspector |
-| `android-cli-plugin` | 3 | adb, apk, android emulator |
-| `ecc-claude-code` | 292 | SDLC, architecture review, TDD workflow |
-| `moneyprinterturbo` | 1 | short video, tiktok, reels, youtube shorts |
-
----
-
-## 💡 How It Works
-
-```
-Antigravity starts
-  └─ All heavy plugins DISABLED (lean mode: ~35 skills only)
-
-User sends a request
-  └─ Agent detects keyword (e.g. "firebase")
-       └─ plugin-manager enable firebase   ← auto
-       └─ Task executes with 13 skills
-       └─ plugin-manager disable firebase  ← auto
-
-User closes Antigravity
-  └─ Watchdog detects exit
-       └─ plugin-manager reset             ← auto
-       └─ All heavy plugins back to OFF
+```bash
+python3 -m unittest discover -s tests -v
+bash -n install.sh bin/antigravity-run
 ```
 
----
+## License
 
-## 🔧 Requirements
-
-- Linux (Ubuntu/Fedora/Arch)
-- Python 3.8+
-- Antigravity IDE installed
-- systemd (optional, for background watchdog)
-
----
-
-## 📄 License
-
-MIT License — free to use, modify, and share.
+MIT License — see [LICENSE](LICENSE) for details.

@@ -1,12 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Antigravity Wrapper with Auto Plugin Cleanup on Exit
 
+set -u
+
+PLUGIN_MANAGER="${HOME}/.local/bin/plugin-manager"
+AGY_BIN="${AGY_BIN:-${HOME}/Downloads/Antigravity/Antigravity-x64/antigravity}"
+
 cleanup() {
-    /home/dipu/.local/bin/plugin-manager reset 2>/dev/null || true
+    if [ -x "$PLUGIN_MANAGER" ]; then
+        "$PLUGIN_MANAGER" reset >/dev/null 2>&1 || true
+    fi
 }
 trap cleanup EXIT INT TERM
 
-# Run Antigravity
-systemd-inhibit --what=idle:sleep --who=Antigravity --why="Antigravity is running" /home/dipu/Downloads/Antigravity/Antigravity-x64/antigravity "$@"
-
-cleanup
+if command -v systemd-inhibit >/dev/null 2>&1; then
+    systemd-inhibit --what=idle:sleep --who=Antigravity --why="Antigravity is running" "$AGY_BIN" "$@"
+else
+    "$AGY_BIN" "$@"
+fi

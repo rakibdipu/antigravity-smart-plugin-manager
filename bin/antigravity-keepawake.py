@@ -39,10 +39,23 @@ def reset_plugins():
         except Exception:
             pass
 
+def gc_expired_plugins():
+    if PLUGIN_MANAGER.exists():
+        try:
+            subprocess.run(
+                [str(PLUGIN_MANAGER), "gc"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5
+            )
+        except Exception:
+            pass
+
 def main():
     gnome_proc = None
     systemd_proc = None
     was_running = is_antigravity_running()
+    last_gc = 0.0
 
     def release_inhibitors():
         nonlocal gnome_proc, systemd_proc
@@ -82,6 +95,11 @@ def main():
 
             if running:
                 was_running = True
+                now = time.time()
+                if now - last_gc >= 30.0:
+                    gc_expired_plugins()
+                    last_gc = now
+
                 # Launch GNOME session inhibitor if not active
                 if gnome_proc is None or gnome_proc.poll() is not None:
                     try:

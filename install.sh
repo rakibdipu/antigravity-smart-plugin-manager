@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ============================================================
 #  Antigravity Smart Plugin Manager - Auto Installer
-#  GitHub: https://github.com/YOUR_USERNAME/antigravity-smart-plugin-manager
+#  GitHub: https://github.com/rakibdipu/antigravity-smart-plugin-manager
 #
 #  Usage:
-#    git clone https://github.com/YOUR_USERNAME/antigravity-smart-plugin-manager.git
+#    git clone https://github.com/rakibdipu/antigravity-smart-plugin-manager.git
 #    cd antigravity-smart-plugin-manager
 #    bash install.sh
 # ============================================================
@@ -80,44 +80,26 @@ cp "$REPO_DIR/plugins/smart-plugin-manager/skills/smart-plugin-manager/SKILL.md"
 cp "$REPO_DIR/plugins/smart-plugin-manager/rules/AGENTS.md"                           "$PLUGINS_DIR/rules/AGENTS.md"
 success "smart-plugin-manager plugin installed."
 
-# ── 3. Configure default plugin states ───────────────────────
-info "Configuring default plugin states (disabling heavy plugins)..."
+# ── 3. Configure default plugin states (Zero-Trust Default-OFF) ──
+info "Configuring Zero-Trust Default-OFF plugin states..."
 EXISTING_CONFIG="$GEMINI_CONFIG/config.json"
 
-if [ -f "$EXISTING_CONFIG" ]; then
-    warn "Existing config.json found. Merging plugin settings (preserving your settings)..."
-    python3 - "$EXISTING_CONFIG" <<'PYEOF'
-import json, sys
-path = sys.argv[1]
-with open(path, "r") as f:
-    cfg = json.load(f)
-cfg.setdefault("plugins", {})
-heavy = [
-    "ecc-claude-code", "science", "data-agent-kit-plugin",
-    "firebase", "chrome-devtools-plugin", "android-cli-plugin",
-    "moneyprinterturbo", "free-claude-code"
-]
-for p in heavy:
-    cfg["plugins"].setdefault(p, {"enabled": False})
-with open(path, "w") as f:
-    json.dump(cfg, f, indent=2)
-print("Merged successfully.")
-PYEOF
-else
+if [ ! -f "$EXISTING_CONFIG" ]; then
     cp "$REPO_DIR/config/config.json" "$EXISTING_CONFIG"
     info "config.json installed fresh."
 fi
-success "Plugin states configured (heavy plugins disabled)."
+"$LOCAL_BIN/plugin-manager" reset
+success "All non-core plugins disabled by default."
 
-# ── 4. Install global AGENTS.md rules ────────────────────────
-info "Installing global AGENTS.md rules..."
+# ── 4. Install & sync ultra-compact global AGENTS.md rules ────
+info "Syncing ultra-compact global AGENTS.md rules..."
 GLOBAL_AGENTS="$GEMINI_CONFIG/AGENTS.md"
 if [ -f "$GLOBAL_AGENTS" ]; then
     warn "AGENTS.md already exists. Backing up to AGENTS.md.bak"
     cp "$GLOBAL_AGENTS" "${GLOBAL_AGENTS}.bak"
 fi
-cp "$REPO_DIR/config/AGENTS.md" "$GLOBAL_AGENTS"
-success "Global AGENTS.md installed."
+"$LOCAL_BIN/plugin-manager" sync-rules
+success "Global AGENTS.md synced."
 
 # ── 5. Install keepawake + auto-reset service ─────────────────
 info "Installing antigravity-keepawake.py..."
@@ -162,7 +144,7 @@ fi
 
 # ── 6. Install antigravity-run wrapper ───────────────────────
 info "Installing antigravity-run wrapper..."
-sed "s|/home/dipu/Downloads/Antigravity/Antigravity-x64/antigravity|${AGY_EXEC}|g" \
+sed "s|\${HOME}/Downloads/Antigravity/Antigravity-x64/antigravity|${AGY_EXEC}|g" \
     "$REPO_DIR/bin/antigravity-run" > "$LOCAL_BIN/antigravity-run"
 chmod +x "$LOCAL_BIN/antigravity-run"
 success "antigravity-run installed → $LOCAL_BIN/antigravity-run"
@@ -199,10 +181,10 @@ echo -e "${GREEN}  Installation Complete! ✓${NC}"
 echo -e "${GREEN}======================================================${NC}"
 echo ""
 echo "  Quick test:"
-echo "    plugin-manager list"
+echo "    plugin-manager audit"
 echo ""
-echo "  Plugin states:"
-"$LOCAL_BIN/plugin-manager" list
+echo "  Token & Plugin Audit:"
+"$LOCAL_BIN/plugin-manager" audit
 echo ""
 echo -e "${YELLOW}  Note:${NC} Restart Antigravity for changes to take effect."
 echo ""
